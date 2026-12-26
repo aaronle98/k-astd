@@ -285,13 +285,11 @@ body{
 
 <section class="details" id="details">
     <p class="count"><strong id="days">—</strong><span id="daysLabel">days to go</span></p>
-    <div style="margin-top:16px">
-      <a class="btn" href="https://kimaaronsavethe.date/rvsp/">RSVP</a>
-    </div>
-    <div class="actions" style="margin-top:12px">
+    <div style="display:flex; flex-direction:column; align-items:center; gap:16px; margin-top:20px;">
+      <a class="btn" href="https://kimaaronsavethe.date/rvsp/"
+         style="font-size:15px; font-weight:700; padding:18px 46px; letter-spacing:.28em; box-shadow:0 8px 20px -6px rgba(45,65,40,.45);">RSVP</a>
       <a class="btn" target="_blank" rel="noopener"
          href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Kim%20%26%20Aaron%20%E2%80%94%20Wedding&amp;dates=20271023%2F20271024&amp;location=Orange%20County%2C%20California&amp;details=Save%20the%20date!%20Formal%20invitation%20to%20follow.">Add to calendar</a>
-      <button class="btn ghost" id="replay">Replay</button>
     </div>
   </section>
 </main>
@@ -480,7 +478,6 @@ body{
   }
 
   seal.addEventListener('click', open);
-  $('replay').addEventListener('click', () => { reset(); setTimeout(open, 700); });
   window.addEventListener('resize', layout);
 
   countdown();
