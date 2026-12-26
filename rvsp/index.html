@@ -1,28 +1,206 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kim & Aaron — RSVP</title>
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background-color: #eef2ee;
-      color: #3d4f3d;
-      font-family: Georgia, serif;
-      text-align: center;
-      padding: 24px;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSVP · Kim &amp; Aaron</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:wght@400;500&family=Pinyon+Script&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red-deep: #4A1016;
+    --red-mid: #6E1B24;
+    --red-warm: #85242E;
+    --gold: #D4AF6A;
+    --gold-soft: #E8CF9A;
+    --cream: #FFF9F0;
+    --ink: #3B2324;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+
+  body {
+    font-family: 'Jost', system-ui, sans-serif;
+    color: var(--cream);
+    background:
+      radial-gradient(circle at 50% 0%, rgba(212, 175, 106, 0.16) 0%, transparent 45%),
+      radial-gradient(circle at 50% 100%, rgba(40, 8, 12, 0.65) 0%, transparent 55%),
+      linear-gradient(180deg, var(--red-warm) 0%, var(--red-mid) 45%, var(--red-deep) 100%);
+    background-attachment: fixed;
+    padding: 28px 16px 56px;
+  }
+
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-bottom: 18px;
+    color: var(--gold-soft);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    opacity: 0.9;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .back-link:hover { opacity: 1; transform: translateX(-2px); }
+
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .song-hy {
+    display: inline-grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    background: radial-gradient(circle, rgba(212, 175, 106, 0.2) 0%, rgba(74, 16, 22, 0.5) 100%);
+    color: var(--gold-soft);
+    font-size: 28px;
+    line-height: 1;
+    margin-bottom: 14px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  }
+
+  .eyebrow {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(18px, 3vw, 22px);
+    color: var(--gold-soft);
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 400;
+    font-size: clamp(34px, 6vw, 48px);
+    letter-spacing: 0.16em;
+    color: var(--cream);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 12px auto 10px;
+    max-width: 240px;
+    color: var(--gold);
+    font-family: 'Pinyon Script', cursive;
+    font-size: 24px;
+  }
+  .divider::before,
+  .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(16px, 2.6vw, 19px);
+    color: rgba(255, 249, 240, 0.9);
+    letter-spacing: 0.03em;
+  }
+
+  /* Cream card framing the Google Form */
+  .form-card {
+    position: relative;
+    background: var(--cream);
+    border-radius: 10px;
+    padding: 18px 10px 10px;
+    border: 1.5px solid var(--gold);
+    box-shadow:
+      0 24px 60px -18px rgba(0, 0, 0, 0.55),
+      0 0 0 6px rgba(212, 175, 106, 0.14);
+    overflow: hidden;
+  }
+
+  /* Subtle gold corner brackets */
+  .corner {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border-color: var(--gold);
+    border-style: solid;
+    pointer-events: none;
+    opacity: 0.85;
+  }
+  .corner.tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
+  .corner.tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; border-top-right-radius: 4px; }
+  .corner.bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
+  .corner.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+
+  .form-frame {
+    width: 100%;
+    height: 1150px;
+    border: 0;
+    display: block;
+    background: transparent;
+  }
+
+  .fallback {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 13px;
+    color: rgba(255, 249, 240, 0.85);
+  }
+  .fallback a {
+    color: var(--gold-soft);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 520px) {
+    body { padding: 20px 10px 44px; }
+    .form-card { padding: 14px 4px 6px; }
+    .form-frame { height: 1250px; }
+  }
+</style>
 </head>
 <body>
-  <div>
-    <h1>RSVP Coming Soon</h1>
-    <p>Please check back once formal invitations are sent.</p>
-  </div>
+  <main class="wrap">
+    <a class="back-link" href="/">← Back to Save the Date</a>
+
+    <header class="header">
+      <div class="song-hy" aria-hidden="true">囍</div>
+      <p class="eyebrow">Kim &amp; Aaron</p>
+      <h1>RSVP</h1>
+      <div class="divider"><span>October 23, 2027</span></div>
+      <p class="subtitle">Orange County, California · We can’t wait to celebrate with you</p>
+    </header>
+
+    <section class="form-card" aria-label="Wedding RSVP Form">
+      <span class="corner tl" aria-hidden="true"></span>
+      <span class="corner tr" aria-hidden="true"></span>
+      <span class="corner bl" aria-hidden="true"></span>
+      <span class="corner br" aria-hidden="true"></span>
+
+      <iframe
+        class="form-frame"
+        src="https://docs.google.com/forms/d/e/1FAIpQLSeUWA8wQO7uDSokBsladDtHWHZnff6-MhG_ZqwYY-QBceR_ww/viewform?embedded=true"
+        title="Kim and Aaron Wedding RSVP Form"
+        loading="lazy">
+        Loading…
+      </iframe>
+    </section>
+
+    <p class="fallback">
+      Having trouble viewing the form?
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSeUWA8wQO7uDSokBsladDtHWHZnff6-MhG_ZqwYY-QBceR_ww/viewform" target="_blank" rel="noopener">Open it in a new tab</a>.
+    </p>
+  </main>
 </body>
 </html>
