@@ -119,7 +119,6 @@
     padding-bottom: 2px;
   }
 
-  /* Gold-framed white card matching the Google Form look */
   .form-card {
     position: relative;
     background: var(--cream);
@@ -147,7 +146,6 @@
   .corner.bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; border-bottom-left-radius: 4px; }
   .corner.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
 
-  /* Top banner area inside the card */
   .banner {
     width: 100%;
     height: 170px;
@@ -165,7 +163,6 @@
     display: block;
   }
 
-  /* Thin progress bar at top of question area */
   .progress-track {
     width: 100%;
     height: 4px;
@@ -281,4 +278,369 @@
   }
   .choice-btn:hover {
     border-color: var(--red-btn);
-    background: #FFF6F
+    background: #FFF6F4;
+  }
+  .choice-btn.selected {
+    background: var(--red-btn);
+    border-color: var(--red-btn);
+    color: #FFFFFF;
+  }
+
+  .btn-primary {
+    display: inline-block;
+    min-width: 160px;
+    padding: 13px 28px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--red-btn);
+    color: #FFFFFF;
+    font-family: 'Jost', sans-serif;
+    font-size: 14.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .btn-primary:hover { background: var(--red-btn-hover); transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .btn-link {
+    background: none;
+    border: 0;
+    color: var(--muted);
+    font-family: 'Jost', sans-serif;
+    font-size: 13.5px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    padding: 10px 12px;
+  }
+  .btn-link:hover { color: var(--red-btn); }
+
+  .error {
+    color: #A11D28;
+    font-size: 13.5px;
+    margin-top: 12px;
+    min-height: 18px;
+  }
+
+  @media (max-width: 520px) {
+    .card-body { padding: 34px 20px 40px; }
+    .banner { height: 135px; }
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <a class="back-link" href="/">← Back to Save the Date</a>
+
+    <header class="header">
+      <div class="song-hy" aria-hidden="true">囍</div>
+      <p class="eyebrow">Kim &amp; Aaron</p>
+      <h1>RSVP</h1>
+      <div class="divider"><span>October 23, 2027</span></div>
+      <p class="subtitle">
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=12821+Harbor+Blvd+H1b+Garden+Grove+CA+92840" target="_blank" rel="noopener">
+          Mon Chéri · 12821 Harbor Blvd H1b, Garden Grove, CA 92840
+        </a>
+      </p>
+      <p class="subtitle" style="margin-top: 4px; font-style: italic; opacity: 0.9;">
+        We can’t wait to celebrate with you!
+      </p>
+    </header>
+
+    <section class="form-card" aria-label="Kim and Aaron Wedding RSVP">
+      <span class="corner tl" aria-hidden="true"></span>
+      <span class="corner tr" aria-hidden="true"></span>
+      <span class="corner bl" aria-hidden="true"></span>
+      <span class="corner br" aria-hidden="true"></span>
+
+      <div class="banner">
+        <img src="banner.jpg" alt="Kim and Aaron Wedding Celebration" onerror="this.style.display='none'">
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="card-body">
+
+        <div class="step active" id="stepWelcome">
+          <h2 class="card-title">Kim &amp; Aaron Wedding RSVP</h2>
+          <p class="card-desc">
+            Please RSVP for our upcoming wedding celebration. Families may RSVP together under one name.
+          </p>
+          <button class="btn-primary" type="button" id="beginBtn">Begin RSVP</button>
+        </div>
+
+        <form class="step" id="stepLookup">
+          <p class="step-label">Step 1</p>
+          <h2 class="q-title">What is your name?</h2>
+          <p class="q-sub">Enter your full name or family name as it appears on your invitation.</p>
+          <input id="guestNameInput" type="text" placeholder="e.g., Dinh Family or Daniel Le" required>
+          <div class="btn-row">
+            <button class="btn-link" type="button" data-go="stepWelcome">Back</button>
+            <button class="btn-primary" id="lookupBtn" type="submit">Continue</button>
+          </div>
+          <p class="error" id="lookupMsg"></p>
+        </form>
+
+        <div class="step" id="stepAlready">
+          <p class="step-label">Already Received</p>
+          <h2 class="q-title" id="alreadyTitle"></h2>
+          <p class="q-sub" id="alreadyDesc"></p>
+          <div class="btn-row">
+            <button class="btn-link" type="button" data-go="stepLookup">Search Different Name</button>
+            <button class="btn-primary" type="button" id="editExistingBtn">Update Response</button>
+          </div>
+        </div>
+
+        <div class="step" id="stepAttend">
+          <p class="step-label">Step 2</p>
+          <h2 class="q-title" id="attendGreeting">Will you be attending?</h2>
+          <p class="q-sub" id="seatAllowanceText"></p>
+          <div class="choice-group">
+            <button type="button" class="choice-btn" id="yesBtn">Joyfully Accepts</button>
+            <button type="button" class="choice-btn" id="noBtn">Regretfully Declines</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn-link" type="button" data-go="stepLookup">Back</button>
+            <button class="btn-primary" type="button" id="attendNextBtn">Next</button>
+          </div>
+          <p class="error" id="attendMsg"></p>
+        </div>
+
+        <div class="step" id="stepCount">
+          <p class="step-label">Step 3</p>
+          <h2 class="q-title">How many guests are attending?</h2>
+          <p class="q-sub" id="countSubText">Including yourself, plus-ones, and children.</p>
+          <select id="guestCountSelect"></select>
+          <div class="btn-row">
+            <button class="btn-link" type="button" data-go="stepAttend">Back</button>
+            <button class="btn-primary" type="button" id="countNextBtn">Next</button>
+          </div>
+        </div>
+
+        <div class="step" id="stepNames">
+          <p class="step-label">Step 4</p>
+          <h2 class="q-title">Who will be attending?</h2>
+          <p class="q-sub">Please list the names of all attending guests or plus-ones (optional for solo guests).</p>
+          <textarea id="plusOneNamesInput" placeholder="e.g., Quoc, Emily, Ryan..."></textarea>
+          <div class="btn-row">
+            <button class="btn-link" type="button" id="namesBackBtn">Back</button>
+            <button class="btn-primary" type="button" id="namesNextBtn">Next</button>
+          </div>
+        </div>
+
+        <form class="step" id="stepEmail">
+          <p class="step-label">Final Step</p>
+          <h2 class="q-title">What is your email?</h2>
+          <p class="q-sub">In case we need to share any wedding updates with you (optional).</p>
+          <input id="emailInput" type="email" placeholder="you@example.com">
+          <div class="btn-row">
+            <button class="btn-link" type="button" id="emailBackBtn">Back</button>
+            <button class="btn-primary" type="submit" id="submitBtn">Submit RSVP</button>
+          </div>
+          <p class="error" id="submitMsg"></p>
+        </form>
+
+        <div class="step" id="stepDone">
+          <p class="step-label">RSVP Confirmed</p>
+          <h2 class="q-title">Cảm ơn!</h2>
+          <p class="q-sub" id="doneText"></p>
+          <div class="btn-row">
+            <button class="btn-link" type="button" id="changeAfterDoneBtn">Update Response</button>
+            <a class="btn-primary" href="/" style="text-decoration:none;">Back to Save the Date</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+<script>
+  const SCRIPT_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
+
+  const progressMap = {
+    stepWelcome: 0,
+    stepLookup: 18,
+    stepAlready: 18,
+    stepAttend: 38,
+    stepCount: 58,
+    stepNames: 76,
+    stepEmail: 92,
+    stepDone: 100
+  };
+
+  let currentGuest = null;
+  let attendingChoice = '';
+
+  function showStep(id) {
+    document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById('progressFill').style.width = (progressMap[id] ?? 0) + '%';
+  }
+
+  document.querySelectorAll('[data-go]').forEach(btn => {
+    btn.addEventListener('click', () => showStep(btn.dataset.go));
+  });
+
+  document.getElementById('beginBtn').addEventListener('click', () => {
+    showStep('stepLookup');
+    document.getElementById('guestNameInput').focus();
+  });
+
+  document.getElementById('stepLookup').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('guestNameInput').value.trim();
+    const msg = document.getElementById('lookupMsg');
+    const btn = document.getElementById('lookupBtn');
+    msg.textContent = '';
+    btn.disabled = true; btn.textContent = 'Searching...';
+
+    try {
+      const res = await fetch(`${SCRIPT_URL}?name=${encodeURIComponent(name)}`);
+      const data = await res.json();
+      if (!data.found) {
+        msg.textContent = data.error || 'Name not found. Please check spelling or reach out to Kim & Aaron.';
+        return;
+      }
+
+      currentGuest = data;
+      prepareGuestForm(data);
+
+      if (data.alreadyResponded) {
+        document.getElementById('alreadyTitle').textContent = data.name;
+        const summary = data.attendingCount === 0
+          ? 'is currently marked as unable to attend.'
+          : `has already RSVP’d for ${data.attendingCount} guest${data.attendingCount === 1 ? '' : 's'}.`;
+        document.getElementById('alreadyDesc').textContent =
+          `Good news—your household ${summary} If you need to make a change, click below.`;
+        showStep('stepAlready');
+      } else {
+        showStep('stepAttend');
+      }
+    } catch (err) {
+      msg.textContent = 'Could not connect right now. Please try again in a moment.';
+    } finally {
+      btn.disabled = false; btn.textContent = 'Continue';
+    }
+  });
+
+  function prepareGuestForm(data) {
+    document.getElementById('attendGreeting').textContent = `Welcome, ${data.name}`;
+    document.getElementById('seatAllowanceText').textContent =
+      data.maxGuests === 1
+        ? 'We have reserved 1 seat in your honor. Will you be attending?'
+        : `We have reserved up to ${data.maxGuests} seats in your honor. Will your party be attending?`;
+
+    const sel = document.getElementById('guestCountSelect');
+    sel.innerHTML = '';
+    for (let i = 1; i <= data.maxGuests; i++) {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = i === 1 ? '1 guest' : `${i} guests`;
+      sel.appendChild(opt);
+    }
+
+    if (data.alreadyResponded) {
+      attendingChoice = data.attendingCount > 0 ? 'Yes' : 'No';
+      if (data.attendingCount > 0 && data.attendingCount <= data.maxGuests) {
+        sel.value = data.attendingCount;
+      }
+    } else {
+      attendingChoice = '';
+    }
+    syncAttendButtons();
+    document.getElementById('plusOneNamesInput').value = data.plusOneNames || '';
+    document.getElementById('emailInput').value = data.email || '';
+  }
+
+  function syncAttendButtons() {
+    document.getElementById('yesBtn').classList.toggle('selected', attendingChoice === 'Yes');
+    document.getElementById('noBtn').classList.toggle('selected', attendingChoice === 'No');
+  }
+
+  document.getElementById('yesBtn').addEventListener('click', () => { attendingChoice = 'Yes'; syncAttendButtons(); });
+  document.getElementById('noBtn').addEventListener('click', () => { attendingChoice = 'No'; syncAttendButtons(); });
+  document.getElementById('editExistingBtn').addEventListener('click', () => showStep('stepAttend'));
+
+  document.getElementById('attendNextBtn').addEventListener('click', () => {
+    const msg = document.getElementById('attendMsg');
+    if (!attendingChoice) {
+      msg.textContent = 'Please select whether you will be attending.';
+      return;
+    }
+    msg.textContent = '';
+    if (attendingChoice === 'Yes') {
+      showStep(currentGuest.maxGuests > 1 ? 'stepCount' : 'stepNames');
+    } else {
+      showStep('stepEmail');
+    }
+  });
+
+  document.getElementById('countNextBtn').addEventListener('click', () => showStep('stepNames'));
+
+  document.getElementById('namesBackBtn').addEventListener('click', () => {
+    showStep(currentGuest.maxGuests > 1 ? 'stepCount' : 'stepAttend');
+  });
+  document.getElementById('namesNextBtn').addEventListener('click', () => showStep('stepEmail'));
+
+  document.getElementById('emailBackBtn').addEventListener('click', () => {
+    showStep(attendingChoice === 'Yes' ? 'stepNames' : 'stepAttend');
+  });
+
+  document.getElementById('stepEmail').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    const msg = document.getElementById('submitMsg');
+    msg.textContent = '';
+    btn.disabled = true; btn.textContent = 'Saving...';
+
+    const guestCount = attendingChoice === 'Yes'
+      ? (currentGuest.maxGuests > 1 ? Number(document.getElementById('guestCountSelect').value) : 1)
+      : 0;
+
+    const payload = {
+      name: currentGuest.name,
+      attending: attendingChoice,
+      guestCount,
+      plusOneNames: attendingChoice === 'Yes' ? document.getElementById('plusOneNamesInput').value.trim() : '',
+      email: document.getElementById('emailInput').value.trim()
+    };
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.success) {
+        msg.textContent = data.error || 'Could not save your RSVP. Please try again.';
+        return;
+      }
+      document.getElementById('doneText').textContent =
+        attendingChoice === 'Yes'
+          ? `Your RSVP for ${guestCount} guest${guestCount === 1 ? '' : 's'} has been saved. We can’t wait to celebrate with you at Mon Chéri!`
+          : 'Thank you for letting us know—you will be dearly missed!';
+      showStep('stepDone');
+    } catch (err) {
+      msg.textContent = 'Could not save right now. Please try again.';
+    } finally {
+      btn.disabled = false; btn.textContent = 'Submit RSVP';
+    }
+  });
+
+  document.getElementById('changeAfterDoneBtn').addEventListener('click', () => showStep('stepAttend'));
+</script>
+</body>
+</html>
