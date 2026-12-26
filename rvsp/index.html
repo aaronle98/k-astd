@@ -237,6 +237,20 @@
     line-height: 1.5;
   }
 
+  .field-group {
+    text-align: left;
+    margin-bottom: 14px;
+  }
+  .field-label {
+    display: block;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--red-mid);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
   input[type="text"],
   input[type="email"],
   select,
@@ -252,6 +266,8 @@
     margin-bottom: 18px;
     transition: border-color 0.2s, box-shadow 0.2s;
   }
+  .field-group select { margin-bottom: 0; }
+
   input:focus, select:focus, textarea:focus {
     outline: none;
     border-color: var(--red-btn);
@@ -326,6 +342,13 @@
   }
   .btn-link:hover { color: var(--red-btn); }
 
+  .total-preview {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--red-mid);
+    margin: 10px 0 18px;
+  }
+
   .error {
     color: #A11D28;
     font-size: 13.5px;
@@ -346,7 +369,7 @@
     <header class="header">
       <div class="song-hy" aria-hidden="true">囍</div>
       <p class="eyebrow">Kim &amp; Aaron</p>
-      <h1>RVSP</h1>
+      <h1>RSVP</h1>
       <div class="divider"><span>October 23, 2027</span></div>
       <p class="subtitle">
         <a href="https://www.google.com/maps/search/?api=1&amp;query=12821+Harbor+Blvd+H1b+Garden+Grove+CA+92840" target="_blank" rel="noopener">
@@ -377,7 +400,7 @@
         <div class="step active" id="stepWelcome">
           <h2 class="card-title">Kim &amp; Aaron Wedding RSVP</h2>
           <p class="card-desc">
-            Please RSVP for our upcoming wedding celebration. Single households may RVSP together under your family name.
+            Please RSVP for our upcoming wedding celebration. Single households may RSVP together under your family name.
           </p>
           <button class="btn-primary" type="button" id="beginBtn">Begin RSVP</button>
         </div>
@@ -421,13 +444,31 @@
 
         <div class="step" id="stepCount">
           <p class="step-label">Step 3</p>
-          <h2 class="q-title">How many guests are attending?</h2>
-          <p class="q-sub" id="countSubText">Including yourself, plus-ones, and children.</p>
-          <select id="guestCountSelect"></select>
+          <h2 class="q-title">Who is coming?</h2>
+          <p class="q-sub" id="countSubText">Select the number attending for each category below.</p>
+
+          <div class="field-group" id="invitedWrap">
+            <label class="field-label" for="invitedSelect" id="invitedLabel">Invited Guests</label>
+            <select id="invitedSelect"></select>
+          </div>
+
+          <div class="field-group" id="plusOneWrap">
+            <label class="field-label" for="plusOneSelect" id="plusOneLabel">Plus-Ones</label>
+            <select id="plusOneSelect"></select>
+          </div>
+
+          <div class="field-group" id="childrenWrap">
+            <label class="field-label" for="childrenSelect" id="childrenLabel">Children</label>
+            <select id="childrenSelect"></select>
+          </div>
+
+          <p class="total-preview" id="totalPreview"></p>
+
           <div class="btn-row">
             <button class="btn-link" type="button" data-go="stepAttend">Back</button>
             <button class="btn-primary" type="button" id="countNextBtn">Next</button>
           </div>
+          <p class="error" id="countMsg"></p>
         </div>
 
         <div class="step" id="stepNames">
@@ -536,6 +577,26 @@
     }
   });
 
+  function fillSelect(el, max, startZero = true) {
+    el.innerHTML = '';
+    const start = startZero ? 0 : 1;
+    for (let i = start; i <= max; i++) {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = i;
+      el.appendChild(opt);
+    }
+  }
+
+  function updateTotalPreview() {
+    const inv = Number(document.getElementById('invitedSelect').value || 0);
+    const po = Number(document.getElementById('plusOneSelect').value || 0);
+    const ch = Number(document.getElementById('childrenSelect').value || 0);
+    const total = inv + po + ch;
+    document.getElementById('totalPreview').textContent =
+      `Total attending: ${total} guest${total === 1 ? '' : 's'}`;
+  }
+
   function prepareGuestForm(data) {
     document.getElementById('attendGreeting').textContent = `Welcome, ${data.name}`;
     document.getElementById('seatAllowanceText').textContent =
@@ -543,23 +604,31 @@
         ? 'We have reserved 1 seat in your honor. Will you be attending?'
         : `We have reserved up to ${data.maxGuests} seats in your honor. Will your party be attending?`;
 
-    const sel = document.getElementById('guestCountSelect');
-    sel.innerHTML = '';
-    for (let i = 1; i <= data.maxGuests; i++) {
-      const opt = document.createElement('option');
-      opt.value = i;
-      opt.textContent = i === 1 ? '1 guest' : `${i} guests`;
-      sel.appendChild(opt);
-    }
+    const invitedMax = Number(data.invited) || 1;
+    const plusOneMax = Number(data.plusOnes) || 0;
+    const childrenMax = Number(data.children) || 0;
 
-    if (data.alreadyResponded) {
-      attendingChoice = data.attendingCount > 0 ? 'Yes' : 'No';
-      if (data.attendingCount > 0 && data.attendingCount <= data.maxGuests) {
-        sel.value = data.attendingCount;
-      }
-    } else {
-      attendingChoice = '';
-    }
+    document.getElementById('invitedLabel').textContent = `Invited Guests (up to ${invitedMax})`;
+    document.getElementById('plusOneLabel').textContent = `Plus-Ones (up to ${plusOneMax})`;
+    document.getElementById('childrenLabel').textContent = `Children (up to ${childrenMax})`;
+
+    const invitedSel = document.getElementById('invitedSelect');
+    const plusOneSel = document.getElementById('plusOneSelect');
+    const childrenSel = document.getElementById('childrenSelect');
+
+    fillSelect(invitedSel, invitedMax, false);
+    fillSelect(plusOneSel, plusOneMax, true);
+    fillSelect(childrenSel, childrenMax, true);
+
+    document.getElementById('plusOneWrap').style.display = plusOneMax > 0 ? 'block' : 'none';
+    document.getElementById('childrenWrap').style.display = childrenMax > 0 ? 'block' : 'none';
+
+    invitedSel.onchange = updateTotalPreview;
+    plusOneSel.onchange = updateTotalPreview;
+    childrenSel.onchange = updateTotalPreview;
+    updateTotalPreview();
+
+    attendingChoice = data.alreadyResponded ? (data.attendingCount > 0 ? 'Yes' : 'No') : '';
     syncAttendButtons();
     document.getElementById('plusOneNamesInput').value = data.plusOneNames || '';
     document.getElementById('emailInput').value = data.email || '';
@@ -606,8 +675,11 @@
     msg.textContent = '';
     btn.disabled = true; btn.textContent = 'Saving...';
 
+    const invCount = Number(document.getElementById('invitedSelect').value || 0);
+    const poCount = Number(document.getElementById('plusOneSelect').value || 0);
+    const chCount = Number(document.getElementById('childrenSelect').value || 0);
     const guestCount = attendingChoice === 'Yes'
-      ? (currentGuest.maxGuests > 1 ? Number(document.getElementById('guestCountSelect').value) : 1)
+      ? (currentGuest.maxGuests > 1 ? invCount + poCount + chCount : 1)
       : 0;
 
     const payload = {
